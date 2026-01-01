@@ -1,29 +1,37 @@
+const asyncHandler = require('../utils/asyncHandler');
 const {
   registerUser,
-  loginUser
+  loginUser,
 } = require('../services/authService');
+const authService = require('../services/authService');
 
-const register = async (req, res) => {
-  try {
-    const user = await registerUser(req.body);
-    res.status(201).json(user);
-  } catch (err) {
-    res.status(400).json({ message: err.message });
-  }
-};
+const register = asyncHandler(async (req, res) => {
+  const user = await registerUser(req.body);
+  res.status(201).json(user);
+});
 
-const login = async (req, res) => {
+const login = asyncHandler(async (req, res) => {
   const { email, password } = req.body;
+  const user = await loginUser(email, password);
+  res.json(user);
+});
 
-  try {
-    const user = await loginUser(email, password);
-    res.json(user);
-  } catch (err) {
-    res.status(401).json({ message: err.message });
-  }
-};
+const changePassword = asyncHandler(async (req, res) => {
+  const { currentPassword, newPassword } = req.body;
+
+  await authService.changePassword(
+    req.user._id,
+    currentPassword,
+    newPassword
+  );
+
+  res.json({ message: 'Password updated successfully' });
+});
+
 
 module.exports = {
   register,
-  login
+  login,
+  changePassword,
 };
+

@@ -1,19 +1,25 @@
 const Order = require('../models/Order');
 const Product = require('../models/Product');
+const ApiError = require('../utils/ApiError');
 
 const createOrder = async (userId, items) => {
   if (!items || items.length === 0) {
-    throw new Error('No order items');
+    throw new ApiError('No order items', 400);
   }
 
   let totalPrice = 0;
 
-  for (let item of items) {
+  for (const item of items) {
     const product = await Product.findById(item.product);
-    if (!product) throw new Error('Product not found');
+    if (!product) {
+      throw new ApiError('Product not found', 404);
+    }
 
     if (product.stock < item.quantity) {
-      throw new Error(`Not enough stock for ${product.name}`);
+      throw new ApiError(
+        `Not enough stock for ${product.name}`,
+        400
+      );
     }
 
     totalPrice += product.price * item.quantity;
@@ -26,7 +32,7 @@ const createOrder = async (userId, items) => {
   const order = await Order.create({
     user: userId,
     items,
-    totalPrice
+    totalPrice,
   });
 
   return order;
@@ -46,5 +52,6 @@ const getAllOrders = async () => {
 module.exports = {
   createOrder,
   getUserOrders,
-  getAllOrders
+  getAllOrders,
 };
+

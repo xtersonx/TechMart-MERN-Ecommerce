@@ -1,11 +1,8 @@
 require('dotenv').config();
-const mongoose = require('mongoose');
+const connectDB = require('./config/db');
 const app = require('./app');
 
-mongoose.connect(process.env.MONGO_URI)
-    .then(() => console.log('MongoDB connected'))
-    .catch(err => console.error(err));
-
+connectDB();
 
 const PORT = process.env.PORT || 3001;
 
